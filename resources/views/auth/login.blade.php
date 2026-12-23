@@ -59,7 +59,7 @@
                             <input class="form-check-input" type="checkbox" id="remember" name="remember">
                             <label class="form-check-label small text-muted" for="remember">Keep me signed in</label>
                         </div>
-                        <a href="{{ route('home') }}" class="small text-decoration-none">Back to Home</a>
+                        <a href="{{ route('password.request') }}" class="small text-decoration-none">Forgot password?</a>
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3">

@@ -10,6 +10,8 @@ use Database\Seeders\DepartmentAndCategorySeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -187,5 +189,32 @@ class CampusConnectTest extends TestCase
         $this->actingAs($superAdmin)->get(route('superadmin.complaints.index'))->assertOk();
         $this->actingAs($superAdmin)->get(route('superadmin.departments.index'))->assertOk();
         $this->actingAs($superAdmin)->get(route('superadmin.analytics'))->assertOk();
+    }
+
+    public function test_user_can_request_and_reset_forgotten_password(): void
+    {
+        $student = User::where('email', 'student@campusconnect.com')->firstOrFail();
+
+        $this->get(route('password.request'))->assertOk()->assertSee('Forgot Password?');
+
+        $this->post(route('password.email'), ['email' => $student->email])
+            ->assertSessionHas('success');
+
+        $token = Password::createToken($student);
+
+        $this->get(route('password.reset', ['token' => $token, 'email' => $student->email]))
+            ->assertOk()
+            ->assertSee('Reset Password');
+
+        $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $student->email,
+            'password' => 'NewSecret123',
+            'password_confirmation' => 'NewSecret123',
+        ])->assertRedirect(route('login'))
+          ->assertSessionHas('success');
+
+        $student->refresh();
+        $this->assertTrue(Hash::check('NewSecret123', $student->password));
     }
 }

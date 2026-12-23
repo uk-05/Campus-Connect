@@ -10,6 +10,169 @@ CampusConnect is a modern, full-stack **Laravel + MySQL** web application design
 - **Charts:** Chart.js 4 (100% live MySQL database aggregates)
 - **Security:** Laravel Authentication, bcrypt password hashing, CSRF protection, server-side Form Requests, role-based middleware, and `ComplaintPolicy` authorization
 
+## Project Hierarchy
+
+```text
+WT-Project/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Admin/
+│   │   │   │   └── ComplaintController.php          # Dept. admin dashboard, complaint management & analytics
+│   │   │   ├── Student/
+│   │   │   │   └── ComplaintController.php          # Student dashboard, submission (auto-routing) & tracking
+│   │   │   ├── SuperAdmin/
+│   │   │   │   └── DashboardController.php          # Super admin overview, all complaints, departments & analytics
+│   │   │   ├── AttachmentController.php             # Authorized file preview & download
+│   │   │   ├── AuthController.php                   # Login, student registration & logout
+│   │   │   ├── Controller.php                       # Base controller (includes AuthorizesRequests)
+│   │   │   ├── NotificationController.php           # Mark notifications read / read all
+│   │   │   ├── PasswordResetController.php          # Forgot password & token-based password reset
+│   │   │   └── ProfileController.php                # Profile info & password updates
+│   │   ├── Middleware/
+│   │   │   └── RoleMiddleware.php                   # Role-based access control middleware
+│   │   └── Requests/
+│   │       ├── StoreComplaintRequest.php            # Validation for new complaint & attachment
+│   │       ├── StoreComplaintResponseRequest.php    # Validation for admin responses
+│   │       └── UpdateComplaintStatusRequest.php     # Status validation & mandatory rejection reason
+│   ├── Models/
+│   │   ├── Complaint.php                            # Complaint model, tracking ID & relationships
+│   │   ├── ComplaintCategory.php                    # Category model linked to Department
+│   │   ├── ComplaintResponse.php                    # Admin response / remark model
+│   │   ├── ComplaintStatusHistory.php               # Activity timeline entry model
+│   │   ├── Department.php                           # Department model (4 campus departments)
+│   │   └── User.php                                 # User model with roles & helpers
+│   ├── Notifications/
+│   │   └── ComplaintStatusUpdated.php               # Database notification for status & response updates
+│   ├── Policies/
+│   │   └── ComplaintPolicy.php                      # Ownership & department-level authorization policy
+│   ├── Providers/
+│   │   └── AppServiceProvider.php                   # Application bootstrap (Bootstrap 5 pagination)
+│   └── Services/
+│       └── AnalyticsService.php                     # Live MySQL aggregations for dashboards & Chart.js
+├── bootstrap/
+│   ├── cache/
+│   ├── app.php                                      # Routing, middleware alias ('role') & exception config
+│   └── providers.php
+├── config/
+│   ├── app.php
+│   ├── auth.php
+│   ├── cache.php
+│   ├── database.php
+│   ├── filesystems.php
+│   ├── logging.php
+│   ├── mail.php
+│   ├── queue.php
+│   ├── services.php
+│   └── session.php
+├── database/
+│   ├── factories/
+│   │   └── UserFactory.php
+│   ├── migrations/
+│   │   ├── 0001_01_01_000000_create_users_table.php
+│   │   ├── 0001_01_01_000001_create_cache_table.php
+│   │   ├── 0001_01_01_000002_create_jobs_table.php
+│   │   ├── 2026_12_22_000001_create_departments_table.php
+│   │   ├── 2026_12_22_000002_add_role_and_department_to_users_table.php
+│   │   ├── 2026_12_22_000003_create_complaint_categories_table.php
+│   │   ├── 2026_12_22_000004_create_complaints_table.php
+│   │   ├── 2026_12_22_000005_create_complaint_responses_table.php
+│   │   ├── 2026_12_22_000006_create_complaint_status_histories_table.php
+│   │   └── 2026_12_22_000007_create_notifications_table.php
+│   ├── seeders/
+│   │   ├── DatabaseSeeder.php                       # Runs all seeders in order
+│   │   ├── DepartmentAndCategorySeeder.php          # Seeds 4 departments & 16 categories
+│   │   ├── SampleComplaintSeeder.php                # Seeds realistic complaints, responses & timeline
+│   │   └── UserSeeder.php                           # Seeds student, dept. admin & super admin accounts
+│   └── database.sqlite
+├── public/
+│   ├── css/
+│   │   └── campusconnect.css                        # Custom modern SaaS dashboard styles
+│   ├── js/
+│   │   └── campusconnect.js                         # Sidebar toggle, alerts & rejection reason logic
+│   ├── storage/                                     # Symlink to storage/app/public
+│   ├── .htaccess
+│   ├── favicon.ico
+│   ├── index.php
+│   └── robots.txt
+├── resources/
+│   ├── css/
+│   │   └── app.css
+│   ├── js/
+│   │   └── app.js
+│   └── views/
+│       ├── admin/
+│       │   ├── complaints/
+│       │   │   ├── index.blade.php                  # Dept. complaints list with search/filter
+│       │   │   └── show.blade.php                   # Complaint details, status update & response forms
+│       │   ├── analytics.blade.php                  # Dept. Chart.js analytics
+│       │   └── dashboard.blade.php                  # Dept. admin dashboard
+│       ├── auth/
+│       │   ├── forgot-password.blade.php            # Forgot password request view
+│       │   ├── login.blade.php                      # Login view
+│       │   ├── register.blade.php                   # Student registration view
+│       │   └── reset-password.blade.php             # Password reset form view
+│       ├── layouts/
+│       │   ├── admin.blade.php                      # Departmental administrator layout
+│       │   ├── auth.blade.php                       # Authentication layout
+│       │   ├── student.blade.php                    # Student portal layout
+│       │   └── superadmin.blade.php                 # Super administrator layout
+│       ├── partials/
+│       │   ├── alerts.blade.php                     # Success, error & validation alerts
+│       │   ├── complaint-detail-body.blade.php      # Shared complaint info, attachment, responses & timeline
+│       │   ├── stat-cards.blade.php                 # Reusable dashboard stat cards
+│       │   ├── status-badge.blade.php               # Complaint status badge
+│       │   └── topbar.blade.php                     # Top bar with notifications dropdown
+│       ├── profile/
+│       │   └── edit.blade.php                       # Profile & password settings
+│       ├── student/
+│       │   ├── complaints/
+│       │   │   ├── create.blade.php                 # Submit complaint form with auto-route preview
+│       │   │   ├── index.blade.php                  # Student complaint history
+│       │   │   └── show.blade.php                   # Track complaint details & progress
+│       │   └── dashboard.blade.php                  # Student dashboard
+│       ├── superadmin/
+│       │   ├── complaints/
+│       │   │   ├── index.blade.php                  # All campus complaints with filters
+│       │   │   └── show.blade.php                   # Super admin complaint detail & management
+│       │   ├── departments/
+│       │   │   └── index.blade.php                  # All departments overview & stats
+│       │   ├── analytics.blade.php                  # System-wide Chart.js analytics
+│       │   └── dashboard.blade.php                  # Centralized super admin dashboard
+│       └── welcome.blade.php                        # Public landing page
+├── routes/
+│   ├── console.php
+│   └── web.php                                      # All public, student, admin & super admin routes
+├── storage/
+│   ├── app/
+│   │   ├── private/                                 # Private complaint attachments storage
+│   │   └── public/
+│   ├── framework/
+│   └── logs/
+├── tests/
+│   ├── Feature/
+│   │   ├── CampusConnectTest.php                    # End-to-end feature tests (RBAC, routing, analytics)
+│   │   └── ExampleTest.php
+│   ├── Unit/
+│   │   └── ExampleTest.php
+│   └── TestCase.php
+├── .editorconfig
+├── .env                                             # Local environment & MySQL config
+├── .env.example
+├── .gitattributes
+├── .gitignore
+├── .npmrc
+├── AGENTS.md
+├── artisan
+├── CLAUDE.md
+├── composer.json
+├── composer.lock
+├── package.json
+├── phpunit.xml
+├── README.md
+└── vite.config.js
+```
+
 ## Key Features
 
 ### 1. Three Role-Based Portals
@@ -49,6 +212,7 @@ CampusConnect is a modern, full-stack **Laravel + MySQL** web application design
 | Teachers arriving late, Missing lecture notes, Inadequate topic explanation, Classroom discipline | Teaching / Academic Administration |
 
 ### 3. Additional Features
+- Forgot Password & token-based Password Reset (`/forgot-password`, `/reset-password/{token}`; reset links write to `storage/logs/laravel.log` when `MAIL_MAILER=log`)
 - Database-backed in-app notifications when complaint status changes or new complaints/responses are posted
 - Full complaint status activity timeline with timestamps and actor tracking
 - Secure attachment storage on the private `local` disk with policy-authorized preview and download endpoints
